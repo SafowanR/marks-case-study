@@ -4,10 +4,11 @@ services:
     ports:
       - "3000:3000"
     environment:
-      DATABASE_PATH: /app/data/swapshelf.db
-      SECRET_KEY: ${SECRET_KEY:-swapshelf-dev-secret}
+      PORT: "3000"
+      DATABASE_PATH: /app/data/marks.json
+      JWT_SECRET: ${JWT_SECRET:-marks-dev-secret}
     volumes:
-      - swapshelf-data:/app/data
+      - marks-data:/app/data
     restart: unless-stopped
 volumes:
-  swapshelf-data:
+  marks-data:

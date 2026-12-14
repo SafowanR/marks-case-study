@@ -1,32 +1,27 @@
-# SwapShelf
+# Marks
 
-Campus buy/sell board. Students post textbooks, chargers, and dorm leftovers. Buyers message the seller. Sellers can mark a listing sold.
+Section marks for one course. Students sign in and see their own scores. The TA sees the whole section and can enter a mark.
 
-Django, templates, SQLite.
+Express, a static page, and a JSON store. Auth is a JWT.
 
 ## Features
 
-- Register, sign in, sign out
-- Public board with a category filter
-- Post, edit, and mark sold
-- Message threads on a listing
-- Profile page (name, email, department-board flag)
-- Department desk for board accounts
+- Sign in, token stored in the browser
+- Student view of their own labs and midterm
+- TA section view
+- TA can post a new mark
+- Health check at `/api/health`
 
 ## Run locally
 
-Python 3.11+.
+Node 18+.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py seed
-python manage.py runserver 0.0.0.0:3000
+npm install
+npm start
 ```
 
-Open http://localhost:3000. The database is `data/swapshelf.db`.
+Open http://localhost:3000. Data is created on first request at `data/marks.json`.
 
 ## Run with Docker
 
@@ -38,31 +33,41 @@ The app listens on port 3000.
 
 ## Demo accounts
 
-Sign in with the username, not the email.
+Sign in with the username.
 
-| Username | Password | Notes |
+| Username | Password | Role |
 |---|---|---|
-| `alex` | `campus123` | Has a charger and a bike |
-| `jordan` | `campus123` | Has a textbook and a message thread |
-| `sam` | `foundit!` | Has a sold lamp |
+| `maya` | `campus123` | student |
+| `devon` | `campus123` | student |
 
 ## Project layout
 
 ```
-market/models.py     Listing, thread, message
-market/views.py      Board, edit, messages, profile, desk
-market/forms.py      Listing form and profile form
-market/seed.py       First-run demo data
-swapshelf/settings.py
+server.js            Routes
+lib/tokens.js        JWT sign and verify
+lib/store.js         JSON store and seed
+public/              Sign-in page and grade table
 ```
+
+## API
+
+| Method | Path | Who |
+|---|---|---|
+| POST | `/api/login` | anyone |
+| GET | `/api/me` | signed in |
+| GET | `/api/students/:id` | signed in |
+| GET | `/api/section` | TA |
+| POST | `/api/grades` | TA |
+
+Send `Authorization: Bearer <token>` after login.
 
 ## Assignment notes
 
 Host this somewhere your classmates and instructor can reach. Walk the running app until you can explain:
 
-- how a listing id becomes a row
-- which pages a logged-out visitor can open
-- what the profile form writes back to the user
-- what the department desk is for, and who can open it
+- what the login response contains, and where the browser keeps it
+- which requests send that value back
+- what a student can see versus what the section view is for
+- what is inside `data/marks.json` after the first request
 
-Then look for a security defect in the running system, document how to trigger it, and patch it without breaking normal posting. Submit the hosted URL, a short architecture sketch, the writeup, and the patched repo.
+Then look for a security defect in the running system, document how to trigger it, and patch it without breaking normal sign-in. Submit the hosted URL, a short architecture sketch, the writeup, and the patched repo.

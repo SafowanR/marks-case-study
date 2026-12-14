@@ -1,10 +1,11 @@
-FROM python:3.12-slim
+FROM node:22-bookworm-slim
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY package.json package-lock.json* ./
+RUN npm install --omit=dev
 COPY . .
-RUN mkdir -p /app/data && chmod 777 /app/data
-ENV DATABASE_PATH=/app/data/swapshelf.db
+RUN mkdir -p /app/data && chown -R node:node /app/data
 ENV PORT=3000
+ENV DATABASE_PATH=/app/data/marks.json
+USER node
 EXPOSE 3000
-CMD ["sh", "-c", "python manage.py migrate && python manage.py seed && gunicorn --bind 0.0.0.0:${PORT:-3000} swapshelf.wsgi"]
+CMD ["node", "server.js"]
